@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14251f">
+<title>LIFELAND: Origins</title>
+<style>
+:root{--ink:#eaf1e8;--muted:#9eafa3;--panel:#182923;--panel2:#20372d;--line:#385347;--mint:#a8d6a0;--gold:#e7c77d;--red:#d98777}
+*{box-sizing:border-box}body{margin:0;background:#0e1915;color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#243a30;border-radius:9px;padding:9px 12px;transition:.15s}
+button:hover{background:#304b3d;border-color:#729477}button:disabled{opacity:.38;cursor:not-allowed}
+.app{height:100dvh;display:grid;grid-template-rows:64px 1fr 34px;max-width:1800px;margin:auto}
+.topbar{display:flex;align-items:center;gap:18px;padding:0 18px;border-bottom:1px solid #2a4035;background:#14231d}
+.brand{display:flex;align-items:center;gap:10px;min-width:210px}.mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#a6d49a,#4e8764);display:grid;place-items:center;color:#102018;font-weight:900;font-size:19px}
+.brand strong{letter-spacing:.16em;font-size:13px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.12em}
+.topstats{display:flex;gap:8px;align-items:center;flex:1;justify-content:center}.stat{background:#1d3027;border:1px solid #30483a;border-radius:9px;padding:6px 12px;min-width:100px}.stat span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.1em}.stat b{font-size:15px;font-variant-numeric:tabular-nums}
+.topactions{display:flex;gap:7px}.iconbtn{padding:8px 10px}
+.workspace{min-height:0;display:grid;grid-template-columns: minmax(0,1fr) 300px;gap:0}
+.world-wrap{position:relative;min-width:0;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#344e3d,#182c24 70%,#102019)}
+#world{width:100%;height:100%;display:block;touch-action:none}
+.overlay{position:absolute;pointer-events:none;left:16px;top:15px;display:flex;flex-direction:column;gap:5px;text-shadow:0 2px 8px #102019}
+.overlay strong{font-size:14px;letter-spacing:.08em}.overlay span{color:#c1d2c1;font-size:11px}
+.toast{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:#15271f;border:1px solid #5c8066;border-radius:10px;padding:9px 14px;opacity:0;transition:.25s;pointer-events:none;box-shadow:0 8px 30px #0005;white-space:nowrap}.toast.show{opacity:1}
+.hint{position:absolute;bottom:14px;left:16px;color:#d0ddce;background:#14251dcc;border:1px solid #42604c;border-radius:8px;padding:7px 10px;font-size:11px;pointer-events:none}
+.sidebar{background:#15251e;border-left:1px solid #2b4235;padding:16px;overflow:auto}
+.section{margin-bottom:19px}.section h3{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a9c2ac;margin:0 0 10px}
+.profile{display:flex;align-items:center;gap:11px;background:#1d3027;padding:11px;border:1px solid #30483a;border-radius:12px}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,#d9bd87,#8e7653);display:grid;place-items:center;font-size:23px}
+.profile b{display:block}.profile small{color:var(--muted)}
+.progress{height:5px;background:#34493c;border-radius:10px;margin-top:8px;overflow:hidden}.progress i{display:block;height:100%;background:#a7d39a;width:74%}
+.buildgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.build{padding:9px 8px;text-align:left;min-height:67px;background:#1d3027}.build.active{border-color:var(--mint);background:#2b4738;box-shadow:inset 0 0 0 1px #a8d6a055}
+.build .emoji{font-size:19px;display:block;margin-bottom:2px}.build b{font-size:11px;display:block}.build small{font-size:10px;color:#a9b9ab}
+.actions{display:flex;gap:7px}.actions button{flex:1}
+.task{background:#1d3027;border:1px solid #30483a;padding:11px;border-radius:10px}.task b{display:block;margin-bottom:3px}.task p{color:var(--muted);font-size:11px;margin:0 0 9px}
+.info{font-size:12px;color:#b7c7b9;display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #293f33}.info strong{color:#e9f0e6}
+.footer{background:#13221b;border-top:1px solid #2a4035;display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:#91a696;font-size:10px;letter-spacing:.04em}
+.mobile-tabs{display:none}
+@media(max-width:850px){.app{grid-template-rows:56px 1fr 32px}.brand{min-width:auto}.brand small{display:none}.topbar{padding:0 10px;gap:8px}.topstats{gap:4px}.stat{min-width:0;padding:5px 7px}.stat span{font-size:8px}.stat b{font-size:12px}.topactions .label{display:none}.workspace{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.sidebar{border-left:0;border-top:1px solid #2b4235;max-height:235px;padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.section{margin:0}.section:first-child{display:none}.buildgrid{grid-template-columns:repeat(3,1fr)}.build{min-height:55px;padding:6px}.build .emoji{font-size:16px}.task{font-size:11px}.overlay{top:9px;left:10px}.hint{bottom:8px;left:9px;font-size:9px}.footer{font-size:9px}}
+@media(max-width:520px){.brand strong{font-size:10px}.mark{width:29px;height:29px}.topstats .stat:nth-child(3){display:none}.topactions button{padding:7px}.sidebar{grid-template-columns:1fr}.sidebar .section:nth-child(3){display:none}.buildgrid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="mark">L</div><div><strong>LIFELAND</strong><small>ORIGINS · BUILD 0.1</small></div></div>
+  <div class="topstats">
+    <div class="stat"><span>Treasury</span><b id="money">$1,200</b></div>
+    <div class="stat"><span>Population</span><b id="population">4</b></div>
+    <div class="stat"><span>Day</span><b id="day">01 · 08:00</b></div>
+    <div class="stat"><span>Happiness</span><b id="happiness">76%</b></div>
+  </div>
+  <div class="topactions">
+    <button class="iconbtn" id="pauseBtn" title="Pause simulation">Ⅱ <span class="label">Pause</span></button>
+    <button class="iconbtn" id="saveBtn" title="Save game">↧ <span class="label">Save</span></button>
+  </div>
+</header>
+<main class="workspace">
+  <section class="world-wrap">
+    <canvas id="world" aria-label="Isometric LIFELAND game world"></canvas>
+    <div class="overlay"><strong>MERIDIAN BAY</strong><span>NEW FRONTIER · GLOBAL REGION 01</span></div>
+    <div class="hint">WASD / arrows · Move &nbsp;|&nbsp; Click a tile · Select &nbsp;|&nbsp; E · Interact</div>
+    <div class="toast" id="toast"></div>
+  </section>
+  <aside class="sidebar">
+    <section class="section">
+      <h3>Your resident</h3>
+      <div class="profile"><div class="avatar">🧑🏽‍🌾</div><div style="flex:1"><b>Alex Morgan</b><small>Founder · New arrival</small><div class="progress"><i></i></div></div></div>
+    </section>
+    <section class="section">
+      <h3>Build the settlement</h3>
+      <div class="buildgrid">
+        <button class="build" data-build="house"><span class="emoji">🏠</span><b>House</b><small>$350 · +2 residents</small></button>
+        <button class="build" data-build="shop"><span class="emoji">🏪</span><b>Market</b><small>$500 · +income</small></button>
+        <button class="build" data-build="farm"><span class="emoji">🌱</span><b>Farm</b><small>$220 · +food</small></button>
+        <button class="build" data-build="park"><span class="emoji">🌳</span><b>Park</b><small>$180 · +happiness</small></button>
+        <button class="build" data-build="road"><span class="emoji">🛣️</span><b>Road</b><small>$45 · connect</small></button>
+        <button class="build" data-build="factory"><span class="emoji">🏭</span><b>Workshop</b><small>$650 · +income</small></button>
+      </div>
+    </section>
+    <section class="section">
+      <h3>Settlement status</h3>
+      <div class="info"><span>Buildings</span><strong id="buildingCount">1</strong></div>
+      <div class="info"><span>Food supply</span><strong id="food">Stable</strong></div>
+      <div class="info"><span>Daily income</span><strong id="income">$0</strong></div>
+      <div class="info"><span>Selected tile</span><strong id="selected">None</strong></div>
+    </section>
+    <section class="section">
+      <h3>Current objective</h3>
+      <div class="task"><b>🌍 A place to call home</b><p>Build your first new house and welcome more residents to Meridian Bay.</p><button id="objectiveBtn">Select house</button></div>
+    </section>
+    <section class="section">
+      <h3>Character actions</h3>
+      <div class="actions"><button id="interactBtn">Interact · E</button><button id="cancelBtn">Cancel build</button></div>
+    </section>
+  </aside>
+</main>
+<footer class="footer"><span>EARLY ACCESS · YOUR WORLD, YOUR STORY</span><span id="status">AUTOSAVE READY</span><span>WASD TO EXPLORE</span></footer>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
+const W=24,H=24,TW=58,TH=29;
+let tiles=[],buildings=[],player={x:11,y:13,px:11,py:13},selected=null,buildMode=null;
+let money=1200,population=4,day=1,hour=8,minute=0,happiness=76,food=12,paused=false,last=performance.now(),tick=0,toastTimer;
+const costs={house:350,shop:500,farm:220,park:180,road:45,factory:650};
+const labels={house:'House',shop:'Market',farm:'Farm',park:'Park',road:'Road',factory:'Workshop'};
+const emojis={house:'🏠',shop:'🏪',farm:'🌱',park:'🌳',road:'🛣️',factory:'🏭'};
+const income={shop:45,factory:75};
+function initWorld(){
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  let n=Math.sin(x*.43)*Math.cos(y*.31)+Math.sin((x+y)*.18)*.55;
+  let type='grass';if((x<3&&y>15)||(x>20&&y<5))type='water';else if(n>1.12)type='forest';else if(n<-.85)type='dirt';
+  if(Math.abs(y-12)<1.1||Math.abs(x-12)<1.1)type='road';
+  tiles.push({x,y,type});
+ }
+ buildings.push({x:11,y:11,type:'house',starter:true});
+ buildings.push({x:12,y:12,type:'road',starter:true});
+}
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);draw()}
+function origin(){return {x:canvas.clientWidth/2,y:canvas.clientHeight*.48}}
+function iso(x,y){let o=origin();return {x:o.x+(x-y)*TW/2,y:o.y+(x+y)*TH/2}}
+function tileAt(sx,sy){let o=origin(),a=(sx-o.x)/(TW/2),b=(sy-o.y)/(TH/2);let x=Math.floor((a+b)/2),y=Math.floor((b-a)/2);return {x,y}}
+function diamond(p,fill,stroke){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+TW/2,p.y+TH/2);ctx.lineTo(p.x,p.y+TH);ctx.lineTo(p.x-TW/2,p.y+TH/2);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+function drawTree(p,scale=1){ctx.fillStyle='#183c2d';ctx.beginPath();ctx.ellipse(p.x,p.y+19*scale,15*scale,5*scale,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#765b3e';ctx.fillRect(p.x-2*scale,p.y-4*scale,4*scale,22*scale);ctx.fillStyle='#467b50';ctx.beginPath();ctx.arc(p.x,p.y-10*scale,13*scale,0,Math.PI*2);ctx.fill();ctx.fillStyle='#60935c';ctx.beginPath();ctx.arc(p.x-5*scale,p.y-14*scale,8*scale,0,Math.PI*2);ctx.fill()}
+function drawBuilding(b){let p=iso(b.x,b.y);if(b.type==='road'){diamond({x:p.x,y:p.y+1},'#a5a18a','#8d9079');return}
+ ctx.fillStyle='#10221955';ctx.beginPath();ctx.ellipse(p.x,p.y+25,24,8,0,0,Math.PI*2);ctx.fill();
+ if(b.type==='house'){ctx.fillStyle='#c4a77b';ctx.beginPath();ctx.moveTo(p.x-19,p.y+4);ctx.lineTo(p.x,p.y-9);ctx.lineTo(p.x+19,p.y+4);ctx.lineTo(p.x+19,p.y+23);ctx.lineTo(p.x,p.y+34);ctx.lineTo(p.x-19,p.y+23);ctx.closePath();ctx.fill();ctx.fillStyle='#9b5e4a';ctx.beginPath();ctx.moveTo(p.x-22,p.y+4);ctx.lineTo(p.x,p.y-12);ctx.lineTo(p.x+22,p.y+4);ctx.lineTo(p.x,p.y+18);ctx.closePath();ctx.fill();ctx.fillStyle='#604c3c';ctx.fillRect(p.x-4,p.y+12,8,17);ctx.fillStyle='#d8d1a0';ctx.fillRect(p.x+7,p.y+7,6,7)}
+ else if(b.type==='shop'||b.type==='factory'){let c=b.type==='shop'?'#d6b77c':'#8b9a91';ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(p.x-20,p.y+1);ctx.lineTo(p.x,p.y-10);ctx.lineTo(p.x+20,p.y+1);ctx.lineTo(p.x+20,p.y+24);ctx.lineTo(p.x,p.y+35);ctx.lineTo(p.x-20,p.y+24);ctx.closePath();ctx.fill();ctx.fillStyle=b.type==='shop'?'#9d6551':'#526a65';ctx.beginPath();ctx.moveTo(p.x-23,p.y+1);ctx.lineTo(p.x,p.y-13);ctx.lineTo(p.x+23,p.y+1);ctx.lineTo(p.x,p.y+14);ctx.closePath();ctx.fill();ctx.fillStyle='#e5dfbb';ctx.fillRect(p.x-7,p.y+10,14,9);if(b.type==='factory'){ctx.fillStyle='#697b73';ctx.fillRect(p.x+9,p.y-20,6,17)}}
+ else if(b.type==='farm'){ctx.fillStyle='#6e8f4f';ctx.beginPath();ctx.moveTo(p.x-21,p.y+9);ctx.lineTo(p.x,p.y-3);ctx.lineTo(p.x+21,p.y+9);ctx.lineTo(p.x,p.y+21);ctx.closePath();ctx.fill();for(let i=-2;i<=2;i++){ctx.strokeStyle='#b2bd76';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x+i*6,p.y+8);ctx.lineTo(p.x+i*6,p.y+17);ctx.stroke()}}
+ else if(b.type==='park'){drawTree({x:p.x,y:p.y+1},1.1)}
+}
+function draw(){let w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);let o=origin();
+ // ambient light
+ let g=ctx.createRadialGradient(w*.48,h*.32,20,w*.48,h*.32,w*.75);g.addColorStop(0,'#46654b');g.addColorStop(1,'#182c24');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ let sorted=tiles.slice().sort((a,b)=>(a.x+a.y)-(b.x+b.y));
+ for(let t of sorted){let p=iso(t.x,t.y);if(p.x<-TW||p.x>w+TW||p.y<-TH||p.y>h+TH)continue;let c={grass:'#527d50',water:'#397d82',forest:'#426c46',dirt:'#8a805c',road:'#aaa58b'}[t.type];diamond(p,c,'#ffffff0b');if(t.type==='water'){ctx.strokeStyle='#80b8a66b';ctx.beginPath();ctx.moveTo(p.x-10,p.y+13);ctx.lineTo(p.x+10,p.y+13);ctx.stroke()}if(t.type==='forest'&&(t.x*7+t.y*3)%5===0)drawTree({x:p.x,y:p.y-5},.65)}
+ for(let b of buildings.slice().sort((a,b)=>(a.x+a.y)-(b.x+b.y)))drawBuilding(b);
+ if(selected){let p=iso(selected.x,selected.y);diamond(p,'#e7c77d44','#f2d995')}
+ let pp=iso(player.x,player.y);ctx.fillStyle='#15251e66';ctx.beginPath();ctx.ellipse(pp.x,pp.y+20,9,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e5c18d';ctx.beginPath();ctx.arc(pp.x,pp.y+2,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#375f83';ctx.fillRect(pp.x-5,pp.y+8,10,11);ctx.fillStyle='#d7dfd0';ctx.fillRect(pp.x-5,pp.y+18,4,5);ctx.fillRect(pp.x+1,pp.y+18,4,5);
+ if(buildMode&&selected){let p=iso(selected.x,selected.y);diamond(p,'#b4e3a044','#b4e3a0')}
+}
+function say(s){let el=document.getElementById('toast');el.textContent=s;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200)}
+function updateUI(){document.getElementById('money').textContent='$'+money.toLocaleString();document.getElementById('population').textContent=population;document.getElementById('day').textContent=String(day).padStart(2,'0')+' · '+String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0');document.getElementById('happiness').textContent=happiness+'%';document.getElementById('buildingCount').textContent=buildings.length;document.getElementById('food').textContent=food>4?'Stable':food>0?'Low':'Critical';let inc=buildings.reduce((s,b)=>s+(income[b.type]||0),0);document.getElementById('income').textContent='$'+inc;document.getElementById('selected').textContent=selected?selected.x+', '+selected.y:'None';document.querySelectorAll('[data-build]').forEach(b=>b.disabled=money<costs[b.dataset.build]);}
+function place(type){if(!selected){say('Select a land tile first.');return}let {x,y}=selected;if(x<0||y<0||x>=W||y>=H){say('Outside settlement boundary.');return}let tile=tiles[y*W+x];if(tile.type==='water'||tile.type==='forest'){say('Clear terrain or choose another tile.');return}if(buildings.some(b=>b.x===x&&b.y===y)){say('This tile is already occupied.');return}if(money<costs[type]){say('Not enough funds.');return}money-=costs[type];buildings.push({x,y,type});if(type==='house')population+=2;if(type==='farm')food+=8;if(type==='park')happiness=Math.min(100,happiness+5);buildMode=null;document.querySelectorAll('[data-build]').forEach(b=>b.classList.remove('active'));say(labels[type]+' constructed.');updateUI();draw()}
+function setMode(type){buildMode=buildMode===type?null:type;document.querySelectorAll('[data-build]').forEach(b=>b.classList.toggle('active',b.dataset.build===buildMode));say(buildMode?'Choose a tile for your '+labels[type]+'.':'Build mode cancelled.')}
+document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.build)));
+canvas.addEventListener('click',e=>{let r=canvas.getBoundingClientRect(),t=tileAt(e.clientX-r.left,e.clientY-r.top);if(t.x<0||t.y<0||t.x>=W||t.y>=H)return;selected=t;if(buildMode)place(buildMode);else{document.getElementById('selected').textContent=t.x+', '+t.y;draw()}});
+function move(dx,dy){let nx=Math.max(0,Math.min(W-1,player.x+dx)),ny=Math.max(0,Math.min(H-1,player.y+dy));if(tiles[ny*W+nx].type==='water')return;player.x=nx;player.y=ny;draw()}
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();let k=e.key.toLowerCase();if(k==='w'||k==='arrowup')move(0,-1);if(k==='s'||k==='arrowdown')move(0,1);if(k==='a'||k==='arrowleft')move(-1,0);if(k==='d'||k==='arrowright')move(1,0);if(k==='e')interact();if(k==='escape'){buildMode=null;document.querySelectorAll('[data-build]').forEach(b=>b.classList.remove('active'));say('Build mode cancelled.')}});
+function interact(){let b=buildings.find(b=>Math.abs(b.x-player.x)<=1&&Math.abs(b.y-player.y)<=1);if(b){if(b.type==='farm'){food+=2;say('You harvested a little food.')}else if(income[b.type]){money+=25;say('You helped at the '+labels[b.type]+'. +$25')}else say('A quiet moment in your settlement.');updateUI()}else say('Explore nearby buildings to interact.')}
+document.getElementById('interactBtn').onclick=interact;document.getElementById('cancelBtn').onclick=()=>{buildMode=null;document.querySelectorAll('[data-build]').forEach(b=>b.classList.remove('active'));say('Build mode cancelled.')};
+document.getElementById('objectiveBtn').onclick=()=>setMode('house');
+document.getElementById('pauseBtn').onclick=()=>{paused=!paused;document.getElementById('pauseBtn').innerHTML=paused?'▶ <span class="label">Resume</span>':'Ⅱ <span class="label">Pause</span>';say(paused?'Simulation paused.':'Simulation resumed.')};
+function save(){let data={money,population,day,hour,minute,happiness,food,buildings,player};localStorage.setItem('lifeland-save',JSON.stringify(data));document.getElementById('status').textContent='WORLD SAVED';say('Your world has been saved.')}
+function load(){try{let d=JSON.parse(localStorage.getItem('lifeland-save'));if(!d)return;Object.assign(window,{ });money=d.money;population=d.population;day=d.day;hour=d.hour;minute=d.minute;happiness=d.happiness;food=d.food;buildings=d.buildings;player=d.player}catch(e){console.warn('Save could not be loaded',e)}}
+document.getElementById('saveBtn').onclick=save;
+function loop(now){let dt=Math.min((now-last)/1000,.1);last=now;if(!paused){tick+=dt;if(tick>=1.2){tick=0;minute+=10;if(minute>=60){minute=0;hour++;if(hour>=24){hour=0;day++;let inc=buildings.reduce((s,b)=>s+(income[b.type]||0),0);money+=inc;food=Math.max(0,food-1);if(food===0){happiness=Math.max(20,happiness-4)}else if(food>5)happiness=Math.min(100,happiness+1);say('A new day begins. Daily income: $'+inc)}updateUI()}}}requestAnimationFrame(loop)}
+initWorld();load();updateUI();resize();window.addEventListener('resize',resize);requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
